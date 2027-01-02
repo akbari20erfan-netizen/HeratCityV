@@ -1,4 +1,5 @@
 name: Acquire Unity Activation File
+
 on:
   workflow_dispatch:
 
@@ -6,15 +7,16 @@ jobs:
   activation:
     name: Request manual activation file
     runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:ubuntu-2022.3.20f1-android-3
     steps:
-      - name: Request manual activation file
-        id: getManualLicenseFile
-        uses: game-ci/unity-request-activation-file@v3
-        
-          
+      - name: Generate activation file
+        run: |
+          unity-editor -batchmode -nographics -quit -createManualActivationFile || true
+          ls -la
 
-      - name: Expose as artifact
+      - name: Upload activation file
         uses: actions/upload-artifact@v4
         with:
-          name: Manual Activation File
-          path: ${{ steps.getManualLicenseFile.outputs.filePath }}
+          name: activation-file
+          path: "*.alf"
